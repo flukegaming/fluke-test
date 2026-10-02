@@ -19,6 +19,16 @@
     align-self: center;
 }
 
+.card__stats--divided::after {
+    content: "";
+    display: block;
+    width: 120px;
+    height: 2px;
+    background: var(--color-accent);
+    margin: 0 auto;
+    margin-top: 1.5rem;
+}
+
 .card__text--footnote {
     font-size: 0.75rem;
     opacity: 0.65;

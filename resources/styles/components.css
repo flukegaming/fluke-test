@@ -163,6 +163,12 @@
     border-color: var(--color-accent);
 }
 
+.grid--2 .is-remainder {
+    grid-column: 1 / span 2;
+    max-width: calc(50% - 0.625rem);
+    margin: 0 auto;
+}
+
 .card[aria-selected='true'] {
     transform: none;
     border-color: var(--color-accent);
@@ -284,7 +290,11 @@
         grid-template-columns: 1fr;
     }
 
-    .grid--3 .is-remainder {
+    .grid--stretch {
+        grid-column: auto;
+    }
+
+    .grid--2 .is-remainder, .grid--3 .is-remainder, .grid--4 .is-remainder {
         grid-column: inherit;
         max-width: inherit;
         margin: inherit;

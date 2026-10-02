@@ -6,6 +6,7 @@ async function loadRaiderIO() {
   const REGION = 'us';
   const FIELDS = 'guild_name,realm,region,raid_progression,raid_rankings';
   const URL = `https://raider.io/api/v1/guilds/profile?region=${REGION}&realm=${REALM}&name=${encodeURIComponent(GUILD)}&fields=${FIELDS}`;
+    // "https://raider.io/api/v1/guilds/profile?region=us&realm=frostmane&name=Fluke&fields=guild_name,realm,region,raid_progression,raid_rankings"
 
   try {
     const res = await fetch(URL);
@@ -15,9 +16,11 @@ async function loadRaiderIO() {
 
     const prog = d.raid_progression || {};
     const ranks = d.raid_rankings || {};
-    const tiers = Object.entries(prog).slice(0, 3);
+    // selects the last 2 raid progs from RIO payload
+    const tiers = Object.entries(prog).slice(-2, 160);
 
     const stats = tiers.map(([key, r]) => {
+      const raidName = key.replace(/-/g, ' ').replace(/(^\w{1})|(\s+\w{1})/g, letter => letter.toUpperCase());
       const total = r.total_bosses;
       const hKills = r.heroic_bosses_killed;
       const nKills = r.normal_bosses_killed;
@@ -27,19 +30,18 @@ async function loadRaiderIO() {
 
       return `
                     <div class="card__stats">
-                      <h4>Raid Progression</h4>
+                      <h4>${raidName}</h4>
                       <p class="card__text"><span class="u-emphasis">${nKills}/${total}</span> Normal</p>
                       <p class="card__text"><span class="u-emphasis">${hKills}/${total}</span> Heroic</p>
                     </div>
-                    <div class="card__stats">
+                    <div class="card__stats card__stats--divided">
                       <h4>Heroic Ranking</h4>
                       <p class="card__text"><span class="u-emphasis">#${realmRank}</span> Realm</p>
                       <p class="card__text"><span class="u-emphasis">#${worldRank}</span> World</p>
-                    </div>
-                    <p class="card__text--footnote">Data via Raider.IO</p>`;
+                    </div>`;
     }).join('');
 
-    element.innerHTML = stats;
+    element.innerHTML = stats.concat('<p class="card__text--footnote">Data via Raider.IO</p>');
 
   } catch (err) {
     grid.innerHTML = `<div class="error">Could not load guild data: ${err.message}</div>`;
